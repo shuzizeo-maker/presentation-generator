@@ -7,11 +7,11 @@
 <style>
   :root { --bg: #f7f3e9; --accent: #f4c430; --text: #2c2c2c; }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; background: #f0ece3; color: var(--text); }
+  body { margin: 0; font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; background: #f0ece3; color: var(--text); padding-bottom: 50px; }
   header { background: #fff; padding: 1rem 1.5rem; border-bottom: 4px solid var(--accent); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
   h1 { margin: 0; font-size: 1.5rem; }
   .header-btns { display: flex; gap: 0.4rem; flex-wrap: wrap; }
-  .container { display: flex; height: calc(100vh - 110px); }
+  .container { display: flex; height: calc(100vh - 140px); }
   .editor { width: 460px; padding: 1.2rem; overflow-y: auto; background: #fff; border-right: 1px solid #ddd; }
   .preview { flex: 1; position: relative; background: #111; }
   .slide-card { background: #fafafa; border: 1px solid #eee; border-radius: 12px; padding: 1rem; margin-bottom: 0.8rem; cursor: grab; }
@@ -58,7 +58,7 @@
     <iframe id="preview-frame"></iframe>
   </div>
 </div>
-<footer style="background:#fff; padding:0.6rem 1.5rem; font-size:0.8rem; color:#666; border-top:1px solid #eee; text-align:center;">
+<footer style="position:fixed; bottom:0; left:0; right:0; background:#fff; padding:0.5rem 1.5rem; font-size:0.8rem; color:#666; border-top:1px solid #eee; text-align:center; z-index:10;">
   互動式簡報產生器 v1.0 · 靈感來自阿昌哥 · 創作：航海王<br>
   <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" style="color:#666">創用 CC 姓名標示 4.0 國際授權</a>
 </footer>
