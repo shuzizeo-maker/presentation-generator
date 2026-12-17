@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>多功能角落筆筒｜範例簡報</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:#000; overflow:hidden; font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+  .stage { width:100vw; height:100vh; display:flex; align-items:center; justify-content:center; background:#111; }
+  .slide {
+    width: min(94vw, 1300px); height: min(88vh, 760px);
+    background: #f7f3e9; color: #222; border-radius: 32px; position: relative;
+    padding: 50px 70px 70px; display: flex; flex-direction: column;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.5); overflow: hidden;
+  }
+  .corner-tl, .corner-tr, .corner-bl, .corner-br {
+    position:absolute; width:90px; height:90px; border:8px solid #f4c430; border-radius:24px;
+  }
+  .corner-tl { top:18px; left:18px; border-right:none; border-bottom:none; }
+  .corner-tr { top:18px; right:18px; border-left:none; border-bottom:none; }
+  .corner-bl { bottom:18px; left:18px; border-right:none; border-top:none; }
+  .corner-br { bottom:18px; right:18px; border-left:none; border-top:none; }
+  .star { position:absolute; font-size:2.2rem; animation: sparkle 2s ease-in-out infinite; }
+  @keyframes sparkle { 0%,100%{transform:scale(1) rotate(0deg)} 50%{transform:scale(1.15) rotate(8deg)} }
+  .badge { background:#f4c430; color:#222; display:inline-flex; padding:8px 18px; border-radius:24px; font-weight:700; margin-bottom:20px; width:fit-content; }
+  .content { flex:1; position:relative; z-index:1; }
+  .fragment { opacity:0; transform:translateY(16px); transition:all 0.5s cubic-bezier(0.2,0.8,0.2,1); margin:16px 0; }
+  .fragment.visible { opacity:1; transform:none; }
+  .title-frag { font-size:3.4rem; font-weight:900; line-height:1.15; }
+  .card-frag { display:flex; align-items:center; gap:16px; background:rgba(255,255,255,0.65); border:2px solid #f4c430; border-radius:40px; padding:14px 22px; font-size:1.35rem; max-width:700px; }
+  .card-frag .num { width:36px; height:36px; background:#f4c430; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; }
+  .footer { position:absolute; bottom:22px; left:50px; right:50px; display:flex; justify-content:space-between; font-size:0.92rem; opacity:0.75; }
+  .page-num { font-weight:800; }
+  .nav-hint { position:fixed; bottom:10px; left:50%; transform:translateX(-50%); color:#999; font-size:0.82rem; pointer-events:none; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="slide" id="slide"></div>
+</div>
+<div class="nav-hint">← 點左側空白回上一頁 · 點右側或空白鍵推進內容 · F 全螢幕 · N 備註</div>
+<div id="notes" style="display:none;position:fixed;bottom:0;left:0;right:0;background:#000c;color:#fff;padding:14px 24px;"></div>
+<script>
+const slides = [
+  { title:"專題發表", fragments:["多功能角落筆筒","主講人　阿昌哥"], note:"開場" },
+  { title:"專題導覽", fragments:["從桌角的問題出發，看看筆筒怎麼做出來","1　創意動機及目的","2　作品特色與操作"], note:"逐步揭露" },
+  { title:"設計理念", fragments:["角落空間的有效利用","三角形底面更穩定","多功能整合：收納 + 掛勾 + 立牌"], note:"說明設計" }
+];
+let current = 0, fragIndex = 0;
+function render() {
+  const s = slides[current];
+  document.getElementById('slide').innerHTML = `
+    <div class="corner-tl"></div><div class="corner-tr"></div>
+    <div class="corner-bl"></div><div class="corner-br"></div>
+    <div class="star" style="top:42px;right:90px">⭐</div>
+    <div class="badge">● ${s.title}</div>
+    <div class="content">
+      ${s.fragments.map((f,i) => {
+        const vis = i < fragIndex ? ' visible' : '';
+        if (/^\d+/.test(f)) {
+          const m = f.match(/^(\d+)[\s　.]*(.*)/);
+          return `<div class="fragment card-frag${vis}"><span class="num">${m[1]}</span><span>${m[2]}</span></div>`;
+        }
+        return `<div class="fragment${i===0?' title-frag':''}${vis}">${f}</div>`;
+      }).join('')}
+    </div>
+    <div class="footer"><span>手繪風格互動簡報</span><span class="page-num">${String(current+1).padStart(2,'0')} / ${String(slides.length).padStart(2,'0')}</span></div>`;
+  document.getElementById('notes').textContent = s.note;
+}
+function nextFrag() {
+  if (fragIndex < slides[current].fragments.length) { fragIndex++; render(); }
+  else if (current < slides.length-1) { current++; fragIndex=0; render(); }
+}
+function prevSlide() {
+  if (current > 0) { current--; fragIndex = slides[current].fragments.length; render(); }
+}
+document.addEventListener('keydown', e => {
+  if (['ArrowRight',' ','Enter'].includes(e.key)) { e.preventDefault(); nextFrag(); }
+  else if (['ArrowLeft','Backspace'].includes(e.key)) { e.preventDefault(); prevSlide(); }
+  else if (e.key.toLowerCase()==='f') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  else if (e.key.toLowerCase()==='n') { const n=document.getElementById('notes'); n.style.display=n.style.display==='block'?'none':'block'; }
+});
+document.getElementById('stage').onclick = e => e.clientX / window.innerWidth < 0.22 ? prevSlide() : nextFrag();
+render();
+</script>
+</body>
+</html>
