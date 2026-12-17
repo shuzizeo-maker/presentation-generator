@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<title>互動式簡報產生器 v1.2</title>
+<title>互動式簡報產生器 v1.3</title>
 <style>
 body { font-family: "Microsoft JhengHei", sans-serif; margin: 0; background: #f5f5f5; }
 .container { display: flex; height: 100vh; }
@@ -49,7 +49,7 @@ button { padding: 6px 12px; cursor: pointer; border-radius: 4px; }
 <body>
 <div class="container">
   <div class="editor">
-    <h1>互動式簡報產生器 v1.2</h1>
+    <h1>互動式簡報產生器 v1.3</h1>
     <div class="instructions">
       <strong>操作說明</strong><br>
       • 點「載入阿昌哥範例」可快速參考<br>
@@ -81,6 +81,42 @@ button { padding: 6px 12px; cursor: pointer; border-radius: 4px; }
       <label>動畫速度（秒）：</label>
       <input type="range" id="animSpeed" min="0.2" max="1.5" step="0.1" value="0.5">
       <span id="speedVal">0.5</span>
+    </div>
+
+    <div class="section">
+      <label>字型：</label>
+      <select id="fontSelect">
+        <option value="'Ma Shan Zheng', '標楷體', 'KaiTi', serif" selected>馬善政書法（預設）</option>
+        <option value="'Zhi Mang Xing', '標楷體', serif">志莽行書</option>
+        <option value="'Liu Jian Mao Cao', '標楷體', serif">劉建毛草</option>
+        <option value="'Long Cang', '標楷體', serif">龍藏書法</option>
+        <option value="'ZCOOL XiaoWei', serif">站酷小薇</option>
+        <option value="'ZCOOL KuaiLe', sans-serif">站酷快樂體</option>
+        <option value="'Noto Serif TC', serif">思源宋體</option>
+        <option value="'Noto Sans TC', sans-serif">思源黑體</option>
+        <option value="'Source Han Serif TC', serif">思源宋體（Source Han）</option>
+        <option value="'Microsoft JhengHei', sans-serif">微軟正黑體</option>
+        <option value="'標楷體', 'KaiTi', 'STKaiti', serif">標楷體</option>
+        <option value="'SimSun', '宋體', serif">宋體</option>
+        <option value="'PMingLiU', '新細明體', serif">新細明體</option>
+        <option value="'DFKai-SB', '標楷體', serif">華康楷書</option>
+        <option value="'cwTeXKai', serif">cwTeX 楷書</option>
+        <option value="'cwTeXMing', serif">cwTeX 明體</option>
+        <option value="'cwTeXHei', sans-serif">cwTeX 黑體</option>
+        <option value="'GenYoMin TW', serif">源樣明體</option>
+        <option value="'GenYoGothic TW', sans-serif">源樣黑體</option>
+        <option value="'Taipei Sans TC', sans-serif">台北黑體</option>
+        <option value="'Iansui', serif">芫荽體</option>
+        <option value="'Hanyi Senty Tang', serif">漢儀唐楷</option>
+        <option value="'LXGW WenKai', serif">霞鶩文楷</option>
+        <option value="'LXGW Bright', serif">霞鶩文楷 Bright</option>
+        <option value="'KingHwa_OldSong', serif">京華老宋</option>
+        <option value="'Source Han Sans TC', sans-serif">思源黑體（Source Han）</option>
+        <option value="'Yuanti SC', sans-serif">圓體</option>
+        <option value="'PingFang TC', sans-serif">蘋方</option>
+        <option value="'Heiti TC', sans-serif">黑體</option>
+        <option value="'Songti TC', serif">宋體</option>
+      </select>
     </div>
 
     <div class="section">
@@ -134,7 +170,7 @@ button { padding: 6px 12px; cursor: pointer; border-radius: 4px; }
 </div>
 
 <div class="footer">
-  互動式簡報產生器 v1.2 · 靈感來自阿昌哥 · 創作：航海王<br>
+  互動式簡報產生器 v1.3 · 靈感來自阿昌哥 · 創作：航海王<br>
   創用 CC 姓名標示 4.0 國際授權 · 音效參考小森平免費音效
 </div>
 
@@ -230,6 +266,7 @@ document.getElementById("animSpeed").oninput = (e) => {
   document.getElementById("speedVal").textContent = e.target.value;
   updatePreview();
 };
+document.getElementById("fontSelect").onchange = updatePreview;
 
 document.getElementById("cssFile").onchange = (e) => {
   const file = e.target.files[0];
@@ -271,6 +308,7 @@ function generateHTML(isPreview = false) {
   const sfxMode = document.getElementById("sfxSelect").value;
   const autoPlay = document.getElementById("autoPlayBGM").checked;
   const vol = document.getElementById("bgmVol").value;
+  const fontFamily = document.getElementById("fontSelect").value;
 
   const slidesData = JSON.stringify(slides);
   const css = customCSS;
@@ -280,12 +318,15 @@ function generateHTML(isPreview = false) {
 <head>
 <meta charset="UTF-8">
 <title>簡報</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Zhi+Mang+Xing&family=Liu+Jian+Mao+Cao&family=Long+Cang&family=ZCOOL+XiaoWei&family=ZCOOL+KuaiLe&family=Noto+Serif+TC:wght@400;700&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
 <style>
-body { margin:0; background:#222; color:#333; font-family:"Microsoft JhengHei",sans-serif; overflow:hidden; }
-.slide { display:none; width:100vw; height:100vh; background:#fffef0; border:12px solid #ffd54f; border-radius:24px; box-sizing:border-box; padding:40px 60px; position:relative; }
+body { margin:0; background:#222; color:#333; font-family:${fontFamily}; overflow:hidden; font-size: 1.6em; }
+.slide { display:none; width:100vw; height:100vh; background:#fffef0; border:12px solid #ffd54f; border-radius:24px; box-sizing:border-box; padding:50px 70px; position:relative; }
 .slide.active { display:flex; flex-direction:column; }
-h1 { color:#e65100; font-size:2.2em; margin:0 0 20px; }
-.fragment { opacity:0; transform:translateY(20px); transition:all ${speed}s ease; }
+h1 { color:#e65100; font-size:3.2em; margin:0 0 24px; font-weight:700; }
+.fragment { opacity:0; transform:translateY(20px); transition:all ${speed}s ease; font-size: 1.15em; line-height: 1.6; }
 .fragment.visible { opacity:1; transform:none; }
 .fragment.anim-slide { transform:translateX(-40px); }
 .fragment.anim-zoom { transform:scale(0.8); }
@@ -296,11 +337,11 @@ h1 { color:#e65100; font-size:2.2em; margin:0 0 20px; }
 .fragment.anim-wipe { clip-path:inset(0 100% 0 0); }
 .fragment.anim-drop { transform:translateY(-50px); }
 @keyframes bounce { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
-.card { background:#fff; border:2px solid #ffb300; border-radius:12px; padding:12px 16px; margin:8px 0; display:flex; align-items:center; }
-.num { background:#ffb300; color:white; width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin-right:12px; font-weight:bold; }
-img,video { max-width:100%; max-height:300px; border-radius:8px; }
+.card { background:#fff; border:2px solid #ffb300; border-radius:12px; padding:16px 20px; margin:12px 0; display:flex; align-items:center; font-size:1.05em; }
+.num { background:#ffb300; color:white; width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin-right:14px; font-weight:bold; font-size:0.9em; }
+img,video { max-width:100%; max-height:320px; border-radius:8px; }
 audio { margin:10px 0; }
-.footer { position:absolute; bottom:16px; right:24px; color:#aaa; font-size:0.9em; }
+.footer { position:absolute; bottom:16px; right:24px; color:#aaa; font-size:0.7em; }
 ${css}
 </style>
 </head>
@@ -475,7 +516,8 @@ function saveSettings() {
     bgmSelect: document.getElementById("bgmSelect").value,
     sfxSelect: document.getElementById("sfxSelect").value,
     autoPlayBGM: document.getElementById("autoPlayBGM").checked,
-    bgmVol: document.getElementById("bgmVol").value
+    bgmVol: document.getElementById("bgmVol").value,
+    fontSelect: document.getElementById("fontSelect").value
   };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
@@ -499,6 +541,7 @@ function loadSettings(input) {
     document.getElementById("sfxSelect").value = data.sfxSelect || "click";
     document.getElementById("autoPlayBGM").checked = data.autoPlayBGM !== false;
     document.getElementById("bgmVol").value = data.bgmVol || 0.3;
+    document.getElementById("fontSelect").value = data.fontSelect || "'Ma Shan Zheng', '標楷體', 'KaiTi', serif";
     onBGMSelect();
     document.getElementById("sfxUploadArea").style.display = (data.sfxSelect === "upload") ? "block" : "none";
     renderSlides();
