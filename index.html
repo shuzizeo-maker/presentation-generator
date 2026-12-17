@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>互動式簡報產生器｜進階版</title>
+<title>互動式簡報產生器｜進階版 v1.0</title>
 <style>
   :root { --bg: #f7f3e9; --accent: #f4c430; --text: #2c2c2c; }
   * { box-sizing: border-box; }
@@ -11,7 +11,7 @@
   header { background: #fff; padding: 1rem 1.5rem; border-bottom: 4px solid var(--accent); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
   h1 { margin: 0; font-size: 1.5rem; }
   .header-btns { display: flex; gap: 0.4rem; flex-wrap: wrap; }
-  .container { display: flex; height: calc(100vh - 80px); }
+  .container { display: flex; height: calc(100vh - 110px); }
   .editor { width: 460px; padding: 1.2rem; overflow-y: auto; background: #fff; border-right: 1px solid #ddd; }
   .preview { flex: 1; position: relative; background: #111; }
   .slide-card { background: #fafafa; border: 1px solid #eee; border-radius: 12px; padding: 1rem; margin-bottom: 0.8rem; cursor: grab; }
@@ -58,7 +58,6 @@
     <iframe id="preview-frame"></iframe>
   </div>
 </div>
-
 <footer style="background:#fff; padding:0.6rem 1.5rem; font-size:0.8rem; color:#666; border-top:1px solid #eee; text-align:center;">
   互動式簡報產生器 v1.0 · 靈感來自阿昌哥 · 創作：航海王<br>
   <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" style="color:#666">創用 CC 姓名標示 4.0 國際授權</a>
@@ -90,7 +89,6 @@ const themes = {
   minimal: { bg: "#fafafa", accent: "#111", text: "#111", borderColor: "#ddd", name: "極簡" }
 };
 
-// Auto-load from localStorage
 (function autoLoad() {
   try {
     const saved = localStorage.getItem('pres-gen-autosave');
@@ -191,6 +189,23 @@ function setTheme(key) {
   refreshPreview();
 }
 
+function loadSample() {
+  slides = [
+    { title: "專題發表", fragments: ["多功能角落筆筒", "主講人　阿昌哥"], note: "開場介紹自己與主題" },
+    { title: "專題導覽", fragments: ["從桌角的問題出發，看看筆筒怎麼做出來", "1　創意動機及目的", "2　作品特色與操作"], note: "逐步揭露重點" },
+    { title: "創意動機", fragments: ["桌上常常找不到筆", "希望有一個固定的角落", "又能多功能使用"], note: "說明為什麼想做這個作品" },
+    { title: "作品特色", fragments: ["可旋轉的多層設計", "底部有防滑墊", "還能當手機架"], note: "展示實際功能" },
+    { title: "謝謝聆聽", fragments: ["有問題歡迎提問", "阿昌哥"], note: "結束語" }
+  ];
+  theme = {...themes.cute};
+  animationStyle = "fade";
+  animationSpeed = 0.5;
+  autoSave();
+  renderEditor();
+  refreshPreview();
+  alert("已載入阿昌哥範例簡報！");
+}
+
 function addSlide() {
   slides.push({ title: "新頁面", fragments: ["內容一", "內容二"], note: "" });
   autoSave();
@@ -216,7 +231,6 @@ function duplicateSlide(i) {
   refreshPreview();
 }
 
-// Drag and drop
 let dragFrom = null;
 function dragStart(e, i) { dragFrom = i; e.target.classList.add('dragging'); }
 function dragOver(e) { e.preventDefault(); }
@@ -254,7 +268,7 @@ function importMarkdown(input) {
       refreshPreview();
       alert(`已匯入 ${newSlides.length} 頁投影片`);
     } else {
-      alert('無法解析 Markdown，請確認格式');
+      alert('無法解析 Markdown');
     }
   };
   reader.readAsText(file);
@@ -262,7 +276,6 @@ function importMarkdown(input) {
 }
 
 function parseMarkdown(md) {
-  // Simple parser: # Title becomes slide title, subsequent lines are fragments until next #
   const lines = md.split(/\\r?\\n/);
   const result = [];
   let current = null;
@@ -276,11 +289,9 @@ function parseMarkdown(md) {
       if (current) result.push(current);
       current = { title: line.slice(3).trim(), fragments: [], note: "" };
     } else if (current) {
-      // Remove list markers
       const cleaned = line.replace(/^[-*+]\\s+/, '').replace(/^\\d+\\.\\s+/, '');
       if (cleaned) current.fragments.push(cleaned);
     } else {
-      // First content without heading
       current = { title: "投影片", fragments: [line], note: "" };
     }
   }
@@ -314,7 +325,7 @@ function loadSettings(input) {
       renderEditor();
       refreshPreview();
       alert('設定已載入！');
-    } catch (err) { alert('載入失敗：檔案格式不正確'); }
+    } catch (err) { alert('載入失敗'); }
   };
   reader.readAsText(file);
   input.value = '';
@@ -431,7 +442,7 @@ function render() {
     }
   });
   html += \`</div>
-    <div class="footer"><span>靈感來自阿昌哥 · 創作：航海王 · CC BY 4.0</span><span class="page-num">\${String(current+1).padStart(2,'0')} / \${String(slides.length).padStart(2,'0')}</span></div>\`;
+    <div class="footer"><span></span><span class="page-num">\${String(current+1).padStart(2,'0')} / \${String(slides.length).padStart(2,'0')}</span></div>\`;
   slideEl.innerHTML = html;
   document.getElementById('notes').textContent = s.note || '（無備註）';
 }
