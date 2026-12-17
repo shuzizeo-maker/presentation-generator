@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<title>互動式簡報產生器 v1.3</title>
+<title>互動式簡報產生器 v1.4</title>
 <style>
 body { font-family: "Microsoft JhengHei", sans-serif; margin: 0; background: #f5f5f5; }
 .container { display: flex; height: 100vh; }
@@ -49,7 +49,7 @@ button { padding: 6px 12px; cursor: pointer; border-radius: 4px; }
 <body>
 <div class="container">
   <div class="editor">
-    <h1>互動式簡報產生器 v1.3</h1>
+    <h1>互動式簡報產生器 v1.4</h1>
     <div class="instructions">
       <strong>操作說明</strong><br>
       • 點「載入阿昌哥範例」可快速參考<br>
@@ -81,6 +81,21 @@ button { padding: 6px 12px; cursor: pointer; border-radius: 4px; }
       <label>動畫速度（秒）：</label>
       <input type="range" id="animSpeed" min="0.2" max="1.5" step="0.1" value="0.5">
       <span id="speedVal">0.5</span>
+    </div>
+
+    <div class="section">
+      <label>風格樣式：</label>
+      <select id="themeSelect">
+        <option value="cute" selected>可愛手繪（預設）</option>
+        <option value="modern">現代簡約</option>
+        <option value="dark">深色對比</option>
+        <option value="school">學校活潑</option>
+        <option value="nature">清新自然</option>
+        <option value="purple">優雅紫調</option>
+        <option value="ocean">海洋藍</option>
+        <option value="warm">溫暖橘黃</option>
+        <option value="minimal">極簡白</option>
+      </select>
     </div>
 
     <div class="section">
@@ -170,7 +185,7 @@ button { padding: 6px 12px; cursor: pointer; border-radius: 4px; }
 </div>
 
 <div class="footer">
-  互動式簡報產生器 v1.3 · 靈感來自阿昌哥 · 創作：航海王<br>
+  互動式簡報產生器 v1.4 · 靈感來自阿昌哥 · 創作：航海王<br>
   創用 CC 姓名標示 4.0 國際授權 · 音效參考小森平免費音效
 </div>
 
@@ -267,6 +282,7 @@ document.getElementById("animSpeed").oninput = (e) => {
   updatePreview();
 };
 document.getElementById("fontSelect").onchange = updatePreview;
+document.getElementById("themeSelect").onchange = updatePreview;
 
 document.getElementById("cssFile").onchange = (e) => {
   const file = e.target.files[0];
@@ -309,6 +325,83 @@ function generateHTML(isPreview = false) {
   const autoPlay = document.getElementById("autoPlayBGM").checked;
   const vol = document.getElementById("bgmVol").value;
   const fontFamily = document.getElementById("fontSelect").value;
+  const theme = document.getElementById("themeSelect").value;
+
+  const themes = {
+    cute: {
+      bg: "#fffef0",
+      border: "#ffd54f",
+      title: "#e65100",
+      cardBorder: "#ffb300",
+      numBg: "#ffb300",
+      text: "#333"
+    },
+    modern: {
+      bg: "#ffffff",
+      border: "#e0e0e0",
+      title: "#1976d2",
+      cardBorder: "#bbdefb",
+      numBg: "#1976d2",
+      text: "#212121"
+    },
+    dark: {
+      bg: "#1e1e1e",
+      border: "#424242",
+      title: "#ffcc80",
+      cardBorder: "#616161",
+      numBg: "#ff9800",
+      text: "#e0e0e0"
+    },
+    school: {
+      bg: "#f1f8e9",
+      border: "#8bc34a",
+      title: "#558b2f",
+      cardBorder: "#aed581",
+      numBg: "#7cb342",
+      text: "#33691e"
+    },
+    nature: {
+      bg: "#f9fbe7",
+      border: "#c5e1a5",
+      title: "#2e7d32",
+      cardBorder: "#a5d6a7",
+      numBg: "#66bb6a",
+      text: "#1b5e20"
+    },
+    purple: {
+      bg: "#f3e5f5",
+      border: "#ce93d8",
+      title: "#7b1fa2",
+      cardBorder: "#e1bee7",
+      numBg: "#ab47bc",
+      text: "#4a148c"
+    },
+    ocean: {
+      bg: "#e1f5fe",
+      border: "#4fc3f7",
+      title: "#01579b",
+      cardBorder: "#81d4fa",
+      numBg: "#0288d1",
+      text: "#01579b"
+    },
+    warm: {
+      bg: "#fff3e0",
+      border: "#ffb74d",
+      title: "#ef6c00",
+      cardBorder: "#ffcc80",
+      numBg: "#f57c00",
+      text: "#e65100"
+    },
+    minimal: {
+      bg: "#fafafa",
+      border: "#bdbdbd",
+      title: "#424242",
+      cardBorder: "#e0e0e0",
+      numBg: "#757575",
+      text: "#212121"
+    }
+  };
+  const t = themes[theme] || themes.cute;
 
   const slidesData = JSON.stringify(slides);
   const css = customCSS;
@@ -322,10 +415,10 @@ function generateHTML(isPreview = false) {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Zhi+Mang+Xing&family=Liu+Jian+Mao+Cao&family=Long+Cang&family=ZCOOL+XiaoWei&family=ZCOOL+KuaiLe&family=Noto+Serif+TC:wght@400;700&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
 <style>
-body { margin:0; background:#222; color:#333; font-family:${fontFamily}; overflow:hidden; font-size: 1.6em; }
-.slide { display:none; width:100vw; height:100vh; background:#fffef0; border:12px solid #ffd54f; border-radius:24px; box-sizing:border-box; padding:50px 70px; position:relative; }
+body { margin:0; background:#222; color:${t.text}; font-family:${fontFamily}; overflow:hidden; font-size: 1.6em; }
+.slide { display:none; width:100vw; height:100vh; background:${t.bg}; border:12px solid ${t.border}; border-radius:24px; box-sizing:border-box; padding:50px 70px; position:relative; }
 .slide.active { display:flex; flex-direction:column; }
-h1 { color:#e65100; font-size:3.2em; margin:0 0 24px; font-weight:700; }
+h1 { color:${t.title}; font-size:3.2em; margin:0 0 24px; font-weight:700; }
 .fragment { opacity:0; transform:translateY(20px); transition:all ${speed}s ease; font-size: 1.15em; line-height: 1.6; }
 .fragment.visible { opacity:1; transform:none; }
 .fragment.anim-slide { transform:translateX(-40px); }
@@ -337,8 +430,8 @@ h1 { color:#e65100; font-size:3.2em; margin:0 0 24px; font-weight:700; }
 .fragment.anim-wipe { clip-path:inset(0 100% 0 0); }
 .fragment.anim-drop { transform:translateY(-50px); }
 @keyframes bounce { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
-.card { background:#fff; border:2px solid #ffb300; border-radius:12px; padding:16px 20px; margin:12px 0; display:flex; align-items:center; font-size:1.05em; }
-.num { background:#ffb300; color:white; width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin-right:14px; font-weight:bold; font-size:0.9em; }
+.card { background:#fff; border:2px solid ${t.cardBorder}; border-radius:12px; padding:16px 20px; margin:12px 0; display:flex; align-items:center; font-size:1.05em; color:${t.text}; }
+.num { background:${t.numBg}; color:white; width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin-right:14px; font-weight:bold; font-size:0.9em; }
 img,video { max-width:100%; max-height:320px; border-radius:8px; }
 audio { margin:10px 0; }
 .footer { position:absolute; bottom:16px; right:24px; color:#aaa; font-size:0.7em; }
@@ -517,7 +610,8 @@ function saveSettings() {
     sfxSelect: document.getElementById("sfxSelect").value,
     autoPlayBGM: document.getElementById("autoPlayBGM").checked,
     bgmVol: document.getElementById("bgmVol").value,
-    fontSelect: document.getElementById("fontSelect").value
+    fontSelect: document.getElementById("fontSelect").value,
+    themeSelect: document.getElementById("themeSelect").value
   };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
@@ -542,6 +636,7 @@ function loadSettings(input) {
     document.getElementById("autoPlayBGM").checked = data.autoPlayBGM !== false;
     document.getElementById("bgmVol").value = data.bgmVol || 0.3;
     document.getElementById("fontSelect").value = data.fontSelect || "'Ma Shan Zheng', '標楷體', 'KaiTi', serif";
+    document.getElementById("themeSelect").value = data.themeSelect || "cute";
     onBGMSelect();
     document.getElementById("sfxUploadArea").style.display = (data.sfxSelect === "upload") ? "block" : "none";
     renderSlides();
