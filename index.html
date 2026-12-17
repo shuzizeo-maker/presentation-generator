@@ -1,311 +1,405 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>互動式簡報產生器｜進階版 v1.0</title>
+<title>互動式簡報產生器 v1.1</title>
 <style>
-  :root { --bg: #f7f3e9; --accent: #f4c430; --text: #2c2c2c; }
-  * { box-sizing: border-box; }
-  body { margin: 0; font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; background: #f0ece3; color: var(--text); padding-bottom: 50px; }
-  header { background: #fff; padding: 1rem 1.5rem; border-bottom: 4px solid var(--accent); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
-  h1 { margin: 0; font-size: 1.5rem; }
-  .header-btns { display: flex; gap: 0.4rem; flex-wrap: wrap; }
-  .container { display: flex; height: calc(100vh - 140px); }
-  .editor { width: 460px; padding: 1.2rem; overflow-y: auto; background: #fff; border-right: 1px solid #ddd; }
-  .preview { flex: 1; position: relative; background: #111; }
-  .slide-card { background: #fafafa; border: 1px solid #eee; border-radius: 12px; padding: 1rem; margin-bottom: 0.8rem; cursor: grab; }
-  .slide-card.dragging { opacity: 0.5; }
-  .slide-card h3 { margin: 0 0 0.5rem; font-size: 1rem; display: flex; justify-content: space-between; align-items: center; }
-  label { display: block; font-weight: 600; margin: 0.5rem 0 0.2rem; font-size: 0.88rem; }
-  input, textarea, select { width: 100%; padding: 0.45rem 0.6rem; border: 1px solid #ccc; border-radius: 8px; font-size: 0.92rem; }
-  textarea { min-height: 70px; resize: vertical; font-family: inherit; }
-  button { background: var(--accent); border: none; padding: 0.5rem 0.9rem; border-radius: 8px; font-weight: 600; cursor: pointer; margin-top: 0.4rem; font-size: 0.88rem; }
-  button.secondary { background: #eee; }
-  button.danger { background: #ff6b6b; color: #fff; }
-  button.small { padding: 0.3rem 0.6rem; font-size: 0.8rem; }
-  .theme-presets { display: flex; gap: 0.4rem; flex-wrap: wrap; margin: 0.4rem 0; }
-  .theme-btn { padding: 0.35rem 0.7rem; border-radius: 16px; border: 2px solid transparent; cursor: pointer; font-size: 0.8rem; }
-  .theme-btn.active { border-color: #333; }
-  #preview-frame { width: 100%; height: 100%; border: none; background: #000; }
-  .controls { padding: 0.5rem 1rem; background: #222; color: #fff; display: flex; gap: 1rem; align-items: center; font-size: 0.85rem; }
-  .controls button { background: #444; color: #fff; margin: 0; }
-  .drag-handle { cursor: grab; color: #999; margin-right: 6px; }
-  .help-text { font-size: 0.78rem; color: #666; margin: 0.2rem 0 0.5rem; }
+body { font-family: "Microsoft JhengHei", sans-serif; margin: 0; background: #f5f5f5; }
+.container { display: flex; height: 100vh; }
+.editor { width: 420px; padding: 16px; overflow-y: auto; background: white; border-right: 1px solid #ddd; }
+.preview { flex: 1; padding: 16px; }
+h1 { font-size: 1.4em; margin-top: 0; }
+.slide-card { border: 1px solid #ddd; border-radius: 8px; padding: 12px; margin-bottom: 12px; background: #fafafa; cursor: grab; }
+.slide-card:active { cursor: grabbing; }
+textarea { width: 100%; height: 100px; font-family: inherit; }
+input, select, button { margin: 4px 0; }
+button { padding: 6px 12px; cursor: pointer; }
+.footer { position: fixed; bottom: 0; left: 0; right: 0; background: #333; color: #eee; text-align: center; padding: 8px; font-size: 0.85em; }
+.instructions { background: #fffde7; padding: 12px; border-radius: 8px; margin-bottom: 16px; font-size: 0.9em; }
+#preview-frame { width: 100%; height: calc(100vh - 80px); border: none; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
 </style>
 </head>
 <body>
-<header>
-  <h1>✨ 互動式簡報產生器 <small style="font-size:0.7rem;opacity:0.7">進階版 v1.0</small></h1>
-  <div class="header-btns">
-    <button onclick="downloadHTML()">下載 HTML</button>
-    <button class="secondary" onclick="saveSettings()">💾 儲存</button>
-    <button class="secondary" onclick="document.getElementById('load-file').click()">📂 載入</button>
-    <input type="file" id="load-file" accept=".json" style="display:none" onchange="loadSettings(this)">
-    <button class="secondary" onclick="document.getElementById('md-file').click()">📄 匯入 MD</button>
-    <input type="file" id="md-file" accept=".md,.txt,.markdown" style="display:none" onchange="importMarkdown(this)">
-    <button class="secondary" onclick="loadSample()">📋 載入阿昌哥範例</button>
-    <button class="secondary" onclick="addSlide()">＋ 新增</button>
-  </div>
-</header>
 <div class="container">
-  <div class="editor" id="editor"></div>
-  <div class="preview">
-    <div class="controls">
-      <span>預覽 · 點左側回上一頁 · 點右側/空白鍵推進 · F全螢幕 · N備註</span>
-      <button onclick="refreshPreview()">重新整理</button>
+  <div class="editor">
+    <h1>互動式簡報產生器 v1.1</h1>
+    <div class="instructions">
+      <strong>操作說明</strong><br>
+      • 點「載入阿昌哥範例」可快速參考<br>
+      • 拖曳投影片卡片可重新排序<br>
+      • 每行一個逐步顯示項目<br>
+      • 支援圖片 / GIF / 影片 / 音訊 / YouTube 連結<br>
+      • 單項動畫：在內容前加 [fade] [slide] [zoom] [bounce] [flip] [rotate] [pop] [wipe] [drop]<br>
+      • 預覽時：空白鍵 / 右鍵推進、左鍵返回、M 靜音
     </div>
+
+    <button onclick="loadExample()">📋 載入阿昌哥範例</button>
+    <button onclick="addSlide()">➕ 新增投影片</button>
+    <button onclick="importMarkdown()">📥 匯入 Markdown</button>
+    <hr>
+
+    <label>預設過場動畫：</label>
+    <select id="defaultAnim">
+      <option value="fade">淡入</option>
+      <option value="slide">滑入</option>
+      <option value="zoom">縮放</option>
+      <option value="bounce">彈跳</option>
+      <option value="flip">翻轉</option>
+      <option value="rotate">旋轉</option>
+      <option value="pop">彈出</option>
+      <option value="wipe">擦除</option>
+      <option value="drop">掉落</option>
+    </select><br>
+    <label>動畫速度（秒）：</label>
+    <input type="range" id="animSpeed" min="0.2" max="1.5" step="0.1" value="0.5">
+    <span id="speedVal">0.5</span><br>
+
+    <label>上傳自訂 CSS：</label>
+    <input type="file" id="cssFile" accept=".css"><br>
+
+    <h3>🎵 音效與背景音樂</h3>
+    <label>背景音樂（可上傳 mp3/ogg）：</label>
+    <input type="file" id="bgmFile" accept="audio/*"><br>
+    <label><input type="checkbox" id="useDefaultBGM"> 使用系統預設音樂</label><br>
+    <label>音量：</label>
+    <input type="range" id="bgmVol" min="0" max="1" step="0.1" value="0.3"><br>
+    <label><input type="checkbox" id="autoPlayBGM" checked> 自動播放</label><br>
+
+    <label>翻頁音效：</label>
+    <input type="file" id="sfxPage" accept="audio/*"><br>
+    <label><input type="checkbox" id="useDefaultSFX" checked> 使用系統預設音效</label><br>
+
+    <div id="slidesContainer"></div>
+
+    <button onclick="downloadHTML()">💾 下載可部署的 HTML</button>
+    <button onclick="saveSettings()">💾 儲存設定 (JSON)</button>
+    <input type="file" id="loadSettingsFile" accept=".json" onchange="loadSettings(this)">
+    <br><br>
+  </div>
+  <div class="preview">
     <iframe id="preview-frame"></iframe>
   </div>
 </div>
-<footer style="position:fixed; bottom:0; left:0; right:0; background:#fff; padding:0.5rem 1.5rem; font-size:0.8rem; color:#666; border-top:1px solid #eee; text-align:center; z-index:10;">
-  互動式簡報產生器 v1.0 · 靈感來自阿昌哥 · 創作：航海王<br>
-  <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" style="color:#666">創用 CC 姓名標示 4.0 國際授權</a>
-</footer>
+
+<div class="footer">
+  互動式簡報產生器 v1.1 · 靈感來自阿昌哥 · 創作：航海王<br>
+  創用 CC 姓名標示 4.0 國際授權 · 音效參考小森平免費音效
+</div>
 
 <script>
-const defaultSlides = [
-  { title: "專題發表", fragments: ["多功能角落筆筒", "主講人　阿昌哥"], note: "開場介紹" },
-  { title: "專題導覽", fragments: ["從桌角的問題出發，看看筆筒怎麼做出來", "1　創意動機及目的", "2　作品特色與操作"], note: "逐步揭露重點" }
-];
-
-let animationStyle = "fade";
-let animationSpeed = 0.5;
+let slides = [];
 let customCSS = "";
-let slides = JSON.parse(JSON.stringify(defaultSlides));
+let bgmData = null;
+let sfxPageData = null;
 
-const animationStyles = {
-  fade: "淡入", slide: "滑入", zoom: "縮放", bounce: "彈跳", flip: "翻轉",
-  rotate: "旋轉", pop: "彈出", swing: "搖擺", drop: "掉落", wipe: "擦除"
-};
-
-let theme = { bg: "#f7f3e9", accent: "#f4c430", text: "#222", borderColor: "#f4c430", font: "Noto Sans TC, Microsoft JhengHei, sans-serif", name: "可愛手繪" };
-
-const themes = {
-  cute: { bg: "#f7f3e9", accent: "#f4c430", text: "#222", borderColor: "#f4c430", name: "可愛手繪" },
-  modern: { bg: "#ffffff", accent: "#2563eb", text: "#111", borderColor: "#2563eb", name: "現代簡約" },
-  dark: { bg: "#1a1a1a", accent: "#f4c430", text: "#f5f5f5", borderColor: "#f4c430", name: "深色對比" },
-  school: { bg: "#fff8e7", accent: "#ff7a59", text: "#333", borderColor: "#ff7a59", name: "學校活潑" },
-  minimal: { bg: "#fafafa", accent: "#111", text: "#111", borderColor: "#ddd", name: "極簡" }
-};
-
-(function autoLoad() {
-  try {
-    const saved = localStorage.getItem('pres-gen-autosave');
-    if (saved) {
-      const data = JSON.parse(saved);
-      if (data.slides) slides = data.slides;
-      if (data.theme) theme = data.theme;
-      if (data.animationStyle) animationStyle = data.animationStyle;
-      if (data.animationSpeed) animationSpeed = data.animationSpeed;
-      if (data.customCSS) customCSS = data.customCSS;
-    }
-  } catch(e) {}
-})();
-
-function autoSave() {
-  try {
-    localStorage.setItem('pres-gen-autosave', JSON.stringify({
-      slides, theme, animationStyle, animationSpeed, customCSS
-    }));
-  } catch(e) {}
-}
-
-function renderEditor() {
-  const ed = document.getElementById('editor');
-  ed.innerHTML = `
-    <div style="background:#fff8e7;border:1px solid #f4c430;border-radius:10px;padding:0.8rem;margin-bottom:1rem;font-size:0.85rem;">
-      <strong>📌 操作說明</strong><br>
-      • 點「📋 載入阿昌哥範例」可快速看效果<br>
-      • 投影片卡片可<strong>拖曳排序</strong><br>
-      • 內容每行一個片段，會逐步顯示<br>
-      • 支援圖片 / 影片 / YouTube / 音訊網址<br>
-      • 單項動畫：前面加 <code>[zoom]</code>、<code>[bounce]</code> 等<br>
-      • 預覽區：點右側推進、點左側回上一頁
-    </div>
-
-    <h2 style="margin:0 0 0.5rem">簡報設定</h2>
-    <label>簡報標題</label>
-    <input id="pres-title" value="${document.getElementById('pres-title')?.value || '多功能角落筆筒｜專題演講'}" onchange="autoSave()">
-
-    <label>風格主題</label>
-    <div class="theme-presets">
-      ${Object.entries(themes).map(([k, t]) => 
-        `<button class="theme-btn ${theme.name===t.name?'active':''}" style="background:${t.bg};color:${t.text};border-color:${t.accent}" onclick="setTheme('${k}')">${t.name}</button>`
-      ).join('')}
-    </div>
-    <label>自訂顏色</label>
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.4rem">
-      <input type="color" value="${theme.bg}" title="背景" onchange="theme.bg=this.value;autoSave();refreshPreview()">
-      <input type="color" value="${theme.accent}" title="強調色" onchange="theme.accent=this.value;theme.borderColor=this.value;autoSave();refreshPreview()">
-      <input type="color" value="${theme.text}" title="文字" onchange="theme.text=this.value;autoSave();refreshPreview()">
-    </div>
-
-    <label>預設過場動畫</label>
-    <select onchange="animationStyle=this.value;autoSave();refreshPreview()">
-      ${Object.entries(animationStyles).map(([k,v]) => `<option value="${k}" ${animationStyle===k?'selected':''}>${v}</option>`).join('')}
-    </select>
-    <label>動畫速度（秒）</label>
-    <input type="range" min="0.2" max="1.8" step="0.1" value="${animationSpeed}" 
-           oninput="animationSpeed=parseFloat(this.value); document.getElementById('speed-val').textContent=this.value; autoSave(); refreshPreview()">
-    <span id="speed-val">${animationSpeed}</span> 秒
-
-    <label style="margin-top:0.8rem">上傳自訂 CSS</label>
-    <input type="file" accept=".css,.txt" onchange="loadCustomCSS(this)">
-    ${customCSS ? '<div style="color:green;font-size:0.8rem">✓ 已載入自訂 CSS</div>' : ''}
-
-    <h2 style="margin:1.2rem 0 0.5rem">投影片內容 <small style="font-weight:400;font-size:0.8rem">（可拖曳排序）</small></h2>
-    <div id="slides-list">
-    ${slides.map((s, i) => `
-      <div class="slide-card" draggable="true" data-index="${i}" ondragstart="dragStart(event,${i})" ondragover="dragOver(event)" ondrop="drop(event,${i})">
-        <h3><span><span class="drag-handle">☰</span> 第 ${i+1} 頁</span>
-          <span>
-            <button class="small secondary" onclick="duplicateSlide(${i})">複製</button>
-            <button class="small danger" onclick="removeSlide(${i})">刪除</button>
-          </span>
-        </h3>
-        <label>頁面標題</label>
-        <input value="${escapeHtml(s.title)}" onchange="slides[${i}].title=this.value;autoSave()">
-        <label>逐步顯示內容（每行一個）</label>
-        <div class="help-text">支援：圖片網址、MP4、YouTube 連結、音訊、[動畫]前綴、編號項目</div>
-        <textarea onchange="slides[${i}].fragments=this.value.split('\\n').map(x=>x.trim()).filter(Boolean);autoSave()">${s.fragments.map(escapeHtml).join('\\n')}</textarea>
-        <label>講者備註</label>
-        <input value="${escapeHtml(s.note||'')}" onchange="slides[${i}].note=this.value;autoSave()">
-      </div>
-    `).join('')}
-    </div>
-    <button onclick="addSlide()">＋ 新增投影片</button>
-  `;
-}
-
-function escapeHtml(s) {
-  return String(s||'').replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>').replace(/"/g,'"');
-}
-
-function setTheme(key) {
-  theme = {...themes[key]};
-  autoSave();
-  renderEditor();
-  refreshPreview();
-}
-
-function loadSample() {
+function loadExample() {
   slides = [
-    { title: "專題發表", fragments: ["多功能角落筆筒", "主講人　阿昌哥"], note: "開場介紹自己與主題" },
-    { title: "專題導覽", fragments: ["從桌角的問題出發，看看筆筒怎麼做出來", "1　創意動機及目的", "2　作品特色與操作"], note: "逐步揭露重點" },
-    { title: "創意動機", fragments: ["桌上常常找不到筆", "希望有一個固定的角落", "又能多功能使用"], note: "說明為什麼想做這個作品" },
-    { title: "作品特色", fragments: ["可旋轉的多層設計", "底部有防滑墊", "還能當手機架"], note: "展示實際功能" },
-    { title: "謝謝聆聽", fragments: ["有問題歡迎提問", "阿昌哥"], note: "結束語" }
+    { title: "多功能角落筆筒", content: "專題發表\n多功能角落筆筒\n主講人　阿昌哥" },
+    { title: "創意動機", content: "1　創意動機及目的\n解決桌面雜亂問題\n結合收納與照明功能" },
+    { title: "設計理念", content: "2　設計理念\n[zoom]簡約可愛風格\n可調整角度\nhttps://i.imgur.com/placeholder.gif" },
+    { title: "實作過程", content: "3　實作過程\n材料準備\n組裝步驟\n測試與改良" },
+    { title: "成果展示", content: "4　成果展示\n實際使用情境\n未來改進方向\n謝謝聆聽" }
   ];
-  theme = {...themes.cute};
-  animationStyle = "fade";
-  animationSpeed = 0.5;
-  autoSave();
-  renderEditor();
-  refreshPreview();
-  alert("已載入阿昌哥範例簡報！");
+  renderSlides();
+  updatePreview();
 }
 
 function addSlide() {
-  slides.push({ title: "新頁面", fragments: ["內容一", "內容二"], note: "" });
-  autoSave();
-  renderEditor();
-  refreshPreview();
+  slides.push({ title: "新投影片", content: "標題\n內容項目1\n內容項目2" });
+  renderSlides();
+  updatePreview();
 }
 
-function removeSlide(i) {
-  if (slides.length > 1) {
-    slides.splice(i, 1);
-    autoSave();
-    renderEditor();
-    refreshPreview();
-  }
+function renderSlides() {
+  const container = document.getElementById("slidesContainer");
+  container.innerHTML = "";
+  slides.forEach((slide, i) => {
+    const card = document.createElement("div");
+    card.className = "slide-card";
+    card.draggable = true;
+    card.innerHTML = `
+      <strong>第 ${i+1} 頁</strong>
+      <button onclick="duplicateSlide(${i})">複製</button>
+      <button onclick="deleteSlide(${i})">刪除</button><br>
+      <input type="text" value="${slide.title}" onchange="slides[${i}].title=this.value; updatePreview()" style="width:100%"><br>
+      <textarea onchange="slides[${i}].content=this.value; updatePreview()">${slide.content}</textarea>
+    `;
+    card.ondragstart = (e) => e.dataTransfer.setData("text", i);
+    card.ondragover = (e) => e.preventDefault();
+    card.ondrop = (e) => {
+      const from = parseInt(e.dataTransfer.getData("text"));
+      const to = i;
+      if (from !== to) {
+        const [moved] = slides.splice(from, 1);
+        slides.splice(to, 0, moved);
+        renderSlides();
+        updatePreview();
+      }
+    };
+    container.appendChild(card);
+  });
 }
 
 function duplicateSlide(i) {
-  const copy = JSON.parse(JSON.stringify(slides[i]));
-  copy.title += "（複製）";
-  slides.splice(i+1, 0, copy);
-  autoSave();
-  renderEditor();
-  refreshPreview();
+  slides.splice(i+1, 0, JSON.parse(JSON.stringify(slides[i])));
+  renderSlides();
+  updatePreview();
 }
-
-let dragFrom = null;
-function dragStart(e, i) { dragFrom = i; e.target.classList.add('dragging'); }
-function dragOver(e) { e.preventDefault(); }
-function drop(e, to) {
-  e.preventDefault();
-  document.querySelectorAll('.slide-card').forEach(el => el.classList.remove('dragging'));
-  if (dragFrom === null || dragFrom === to) return;
-  const item = slides.splice(dragFrom, 1)[0];
-  slides.splice(to, 0, item);
-  autoSave();
-  renderEditor();
-  refreshPreview();
-  dragFrom = null;
-}
-
-function loadCustomCSS(input) {
-  const file = input.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = e => { customCSS = e.target.result; autoSave(); renderEditor(); refreshPreview(); };
-  reader.readAsText(file);
-}
-
-function importMarkdown(input) {
-  const file = input.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = e => {
-    const text = e.target.result;
-    const newSlides = parseMarkdown(text);
-    if (newSlides.length) {
-      slides = newSlides;
-      autoSave();
-      renderEditor();
-      refreshPreview();
-      alert(`已匯入 ${newSlides.length} 頁投影片`);
-    } else {
-      alert('無法解析 Markdown');
-    }
-  };
-  reader.readAsText(file);
-  input.value = '';
-}
-
-function parseMarkdown(md) {
-  const lines = md.split(/\\r?\\n/);
-  const result = [];
-  let current = null;
-  for (let line of lines) {
-    line = line.trim();
-    if (!line) continue;
-    if (line.startsWith('# ')) {
-      if (current) result.push(current);
-      current = { title: line.slice(2).trim(), fragments: [], note: "" };
-    } else if (line.startsWith('## ')) {
-      if (current) result.push(current);
-      current = { title: line.slice(3).trim(), fragments: [], note: "" };
-    } else if (current) {
-      const cleaned = line.replace(/^[-*+]\\s+/, '').replace(/^\\d+\\.\\s+/, '');
-      if (cleaned) current.fragments.push(cleaned);
-    } else {
-      current = { title: "投影片", fragments: [line], note: "" };
-    }
+function deleteSlide(i) {
+  if (confirm("確定刪除這頁？")) {
+    slides.splice(i, 1);
+    renderSlides();
+    updatePreview();
   }
-  if (current) result.push(current);
-  return result.filter(s => s.fragments.length || s.title);
+}
+
+function importMarkdown() {
+  const md = prompt("貼上 Markdown（用 # 標題 分頁）");
+  if (!md) return;
+  const parts = md.split(/^#\s+/m).filter(Boolean);
+  slides = parts.map(p => {
+    const lines = p.trim().split("\n");
+    return { title: lines[0] || "無標題", content: lines.slice(1).join("\n") };
+  });
+  renderSlides();
+  updatePreview();
+}
+
+document.getElementById("animSpeed").oninput = (e) => {
+  document.getElementById("speedVal").textContent = e.target.value;
+  updatePreview();
+};
+document.getElementById("cssFile").onchange = (e) => {
+  const file = e.target.files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = () => { customCSS = reader.result; updatePreview(); };
+    reader.readAsText(file);
+  }
+};
+document.getElementById("bgmFile").onchange = (e) => {
+  const file = e.target.files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = () => { bgmData = reader.result; };
+    reader.readAsDataURL(file);
+  }
+};
+document.getElementById("sfxPage").onchange = (e) => {
+  const file = e.target.files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = () => { sfxPageData = reader.result; };
+    reader.readAsDataURL(file);
+  }
+};
+
+function updatePreview() {
+  const html = generateHTML(true);
+  const iframe = document.getElementById("preview-frame");
+  iframe.srcdoc = html;
+}
+
+function generateHTML(isPreview = false) {
+  const speed = document.getElementById("animSpeed").value;
+  const defaultAnim = document.getElementById("defaultAnim").value;
+  const useDefaultBGM = document.getElementById("useDefaultBGM").checked;
+  const useDefaultSFX = document.getElementById("useDefaultSFX").checked;
+  const autoPlay = document.getElementById("autoPlayBGM").checked;
+  const vol = document.getElementById("bgmVol").value;
+
+  const slidesData = JSON.stringify(slides);
+  const css = customCSS;
+
+  return `<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>簡報</title>
+<style>
+body { margin:0; background:#222; color:#333; font-family:"Microsoft JhengHei",sans-serif; overflow:hidden; }
+.slide { display:none; width:100vw; height:100vh; background:#fffef0; border:12px solid #ffd54f; border-radius:24px; box-sizing:border-box; padding:40px 60px; position:relative; }
+.slide.active { display:flex; flex-direction:column; }
+h1 { color:#e65100; font-size:2.2em; margin:0 0 20px; }
+.fragment { opacity:0; transform:translateY(20px); transition:all ${speed}s ease; }
+.fragment.visible { opacity:1; transform:none; }
+.fragment.anim-slide { transform:translateX(-40px); }
+.fragment.anim-zoom { transform:scale(0.8); }
+.fragment.anim-bounce { animation: bounce ${speed}s; }
+.fragment.anim-flip { transform:rotateY(90deg); }
+.fragment.anim-rotate { transform:rotate(-15deg); }
+.fragment.anim-pop { transform:scale(0.5); }
+.fragment.anim-wipe { clip-path:inset(0 100% 0 0); }
+.fragment.anim-drop { transform:translateY(-50px); }
+@keyframes bounce { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
+.card { background:#fff; border:2px solid #ffb300; border-radius:12px; padding:12px 16px; margin:8px 0; display:flex; align-items:center; }
+.num { background:#ffb300; color:white; width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin-right:12px; font-weight:bold; }
+img,video { max-width:100%; max-height:300px; border-radius:8px; }
+audio { margin:10px 0; }
+.footer { position:absolute; bottom:16px; right:24px; color:#aaa; font-size:0.9em; }
+${css}
+</style>
+</head>
+<body>
+<div id="slides"></div>
+<div class="footer" id="pageNum"></div>
+<audio id="bgm" loop ${autoPlay && !isPreview ? 'autoplay' : ''} volume="${vol}"></audio>
+<audio id="sfx"></audio>
+<script>
+const slides = ${slidesData};
+const defaultAnim = "${defaultAnim}";
+const useDefaultBGM = ${useDefaultBGM};
+const useDefaultSFX = ${useDefaultSFX};
+const bgmData = ${bgmData ? `"${bgmData}"` : "null"};
+const sfxPageData = ${sfxPageData ? `"${sfxPageData}"` : "null"};
+let current = 0;
+let fragIndex = 0;
+
+function render() {
+  const container = document.getElementById("slides");
+  container.innerHTML = "";
+  slides.forEach((s, i) => {
+    const div = document.createElement("div");
+    div.className = "slide" + (i===0 ? " active" : "");
+    div.innerHTML = "<h1>" + (s.title || "") + "</h1>";
+    const lines = (s.content || "").split("\\n").filter(l => l.trim());
+    lines.forEach(line => {
+      let anim = defaultAnim;
+      const match = line.match(/^\\[(\\w+)\\]\\s*(.*)/);
+      if (match) { anim = match[1]; line = match[2]; }
+      const frag = document.createElement("div");
+      frag.className = "fragment anim-" + anim;
+      if (/^https?:\\/\\//.test(line)) {
+        if (/\\.(png|jpg|jpeg|gif|webp|svg)$/i.test(line)) {
+          frag.innerHTML = "<img src='" + line + "'>";
+        } else if (/\\.(mp4|webm|mov)$/i.test(line)) {
+          frag.innerHTML = "<video controls src='" + line + "'></video>";
+        } else if (/\\.(mp3|wav|ogg|m4a)$/i.test(line)) {
+          frag.innerHTML = "<audio controls src='" + line + "'></audio>";
+        } else if (line.includes("youtube.com") || line.includes("youtu.be")) {
+          const id = line.match(/(?:v=|youtu\\.be\\/)([\\w-]+)/)?.[1];
+          if (id) frag.innerHTML = "<iframe width='560' height='315' src='https://www.youtube.com/embed/" + id + "' frameborder='0' allowfullscreen></iframe>";
+        } else {
+          frag.textContent = line;
+        }
+      } else if (/^\\d+/.test(line)) {
+        frag.classList.add("card");
+        const num = line.match(/^(\\d+)/)[1];
+        frag.innerHTML = "<div class='num'>" + num + "</div>" + line.replace(/^\\d+\\s*/, "");
+      } else {
+        frag.textContent = line;
+      }
+      div.appendChild(frag);
+    });
+    container.appendChild(div);
+  });
+  updatePageNum();
+  showCurrent();
+}
+
+function showCurrent() {
+  document.querySelectorAll(".slide").forEach((s,i) => s.classList.toggle("active", i===current));
+  const frags = document.querySelectorAll(".slide.active .fragment");
+  frags.forEach((f,i) => f.classList.toggle("visible", i < fragIndex));
+  updatePageNum();
+}
+
+function next() {
+  const frags = document.querySelectorAll(".slide.active .fragment");
+  if (fragIndex < frags.length) {
+    fragIndex++;
+    showCurrent();
+    playSFX();
+  } else if (current < slides.length - 1) {
+    current++;
+    fragIndex = 0;
+    showCurrent();
+    playSFX();
+  }
+}
+function prev() {
+  if (fragIndex > 0) {
+    fragIndex--;
+    showCurrent();
+  } else if (current > 0) {
+    current--;
+    const frags = document.querySelectorAll(".slide.active .fragment");
+    fragIndex = frags.length;
+    showCurrent();
+  }
+}
+function updatePageNum() {
+  document.getElementById("pageNum").textContent = (current+1) + " / " + slides.length;
+}
+function playSFX() {
+  const sfx = document.getElementById("sfx");
+  if (sfxPageData) {
+    sfx.src = sfxPageData;
+    sfx.play().catch(()=>{});
+  } else if (useDefaultSFX) {
+    // 簡單預設音效（Web Audio）
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.frequency.value = 800;
+    gain.gain.setValueAtTime(0.1, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.1);
+    osc.start(); osc.stop(ctx.currentTime + 0.1);
+  }
+}
+
+document.addEventListener("keydown", e => {
+  if (e.key === " " || e.key === "ArrowRight") { e.preventDefault(); next(); }
+  if (e.key === "ArrowLeft") prev();
+  if (e.key === "m" || e.key === "M") {
+    const bgm = document.getElementById("bgm");
+    bgm.muted = !bgm.muted;
+  }
+});
+document.addEventListener("click", e => {
+  if (e.clientX < window.innerWidth * 0.3) prev();
+  else next();
+});
+
+window.onload = () => {
+  render();
+  const bgm = document.getElementById("bgm");
+  if (bgmData) {
+    bgm.src = bgmData;
+  } else if (useDefaultBGM) {
+    // 預設不放外部音樂，提示使用者上傳
+  }
+  if (${autoPlay} && bgm.src) bgm.play().catch(()=>{});
+};
+<\/script>
+</body>
+</html>`;
+}
+
+function downloadHTML() {
+  const html = generateHTML(false);
+  const blob = new Blob([html], { type: "text/html" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "presentation.html";
+  a.click();
 }
 
 function saveSettings() {
-  const title = document.getElementById('pres-title')?.value || "互動簡報";
-  const data = { title, theme, animationStyle, animationSpeed, customCSS, slides };
-  const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
-  const a = document.createElement('a');
+  const data = {
+    slides, customCSS, 
+    animSpeed: document.getElementById("animSpeed").value,
+    defaultAnim: document.getElementById("defaultAnim").value,
+    useDefaultBGM: document.getElementById("useDefaultBGM").checked,
+    useDefaultSFX: document.getElementById("useDefaultSFX").checked,
+    autoPlayBGM: document.getElementById("autoPlayBGM").checked,
+    bgmVol: document.getElementById("bgmVol").value
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = 'presentation-settings.json';
+  a.download = "presentation-settings.json";
   a.click();
 }
 
@@ -313,184 +407,40 @@ function loadSettings(input) {
   const file = input.files[0];
   if (!file) return;
   const reader = new FileReader();
-  reader.onload = e => {
-    try {
-      const data = JSON.parse(e.target.result);
-      if (data.slides) slides = data.slides;
-      if (data.theme) theme = data.theme;
-      if (data.animationStyle) animationStyle = data.animationStyle;
-      if (data.animationSpeed) animationSpeed = data.animationSpeed;
-      if (data.customCSS !== undefined) customCSS = data.customCSS;
-      autoSave();
-      renderEditor();
-      refreshPreview();
-      alert('設定已載入！');
-    } catch (err) { alert('載入失敗'); }
+  reader.onload = () => {
+    const data = JSON.parse(reader.result);
+    slides = data.slides || [];
+    customCSS = data.customCSS || "";
+    document.getElementById("animSpeed").value = data.animSpeed || 0.5;
+    document.getElementById("speedVal").textContent = data.animSpeed || 0.5;
+    document.getElementById("defaultAnim").value = data.defaultAnim || "fade";
+    document.getElementById("useDefaultBGM").checked = data.useDefaultBGM || false;
+    document.getElementById("useDefaultSFX").checked = data.useDefaultSFX !== false;
+    document.getElementById("autoPlayBGM").checked = data.autoPlayBGM !== false;
+    document.getElementById("bgmVol").value = data.bgmVol || 0.3;
+    renderSlides();
+    updatePreview();
   };
   reader.readAsText(file);
-  input.value = '';
 }
 
-function generateHTML() {
-  const title = document.getElementById('pres-title')?.value || "互動簡報";
-  const slidesData = slides.map(s => ({ title: s.title, fragments: s.fragments, note: s.note || "" }));
-
-  const animCSS = {
-    fade: `opacity:0; transform:translateY(16px); transition:all ${animationSpeed}s cubic-bezier(0.2,0.8,0.2,1);`,
-    slide: `opacity:0; transform:translateX(40px); transition:all ${animationSpeed}s cubic-bezier(0.2,0.8,0.2,1);`,
-    zoom: `opacity:0; transform:scale(0.85); transition:all ${animationSpeed}s cubic-bezier(0.34,1.56,0.64,1);`,
-    bounce: `opacity:0; transform:translateY(30px); transition:all ${animationSpeed}s cubic-bezier(0.68,-0.55,0.27,1.55);`,
-    flip: `opacity:0; transform:rotateX(-15deg) translateY(20px); transition:all ${animationSpeed}s ease;`,
-    rotate: `opacity:0; transform:rotate(-8deg) scale(0.9); transition:all ${animationSpeed}s cubic-bezier(0.2,0.8,0.2,1);`,
-    pop: `opacity:0; transform:scale(0.5); transition:all ${animationSpeed}s cubic-bezier(0.34,1.56,0.64,1);`,
-    swing: `opacity:0; transform:rotate(6deg) translateX(-20px); transition:all ${animationSpeed}s cubic-bezier(0.2,0.8,0.2,1);`,
-    drop: `opacity:0; transform:translateY(-40px); transition:all ${animationSpeed}s cubic-bezier(0.2,0.8,0.2,1);`,
-    wipe: `opacity:0; clip-path:inset(0 100% 0 0); transition:all ${animationSpeed}s ease;`
-  };
-
-  return `<!DOCTYPE html>
-<html lang="zh-TW">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${title}</title>
-<style>
-  * { margin:0; padding:0; box-sizing:border-box; }
-  body { background:#000; overflow:hidden; font-family: ${theme.font}; }
-  .stage { width:100vw; height:100vh; display:flex; align-items:center; justify-content:center; background:#111; }
-  .slide {
-    width: min(94vw, 1300px); height: min(88vh, 760px);
-    background: ${theme.bg}; color: ${theme.text};
-    border-radius: 32px; position: relative; padding: 50px 70px 70px;
-    display: flex; flex-direction: column;
-    box-shadow: 0 30px 80px rgba(0,0,0,0.5); overflow: hidden;
-  }
-  .corner-tl, .corner-tr, .corner-bl, .corner-br {
-    position:absolute; width:90px; height:90px; border:8px solid ${theme.borderColor}; border-radius:24px;
-  }
-  .corner-tl { top:18px; left:18px; border-right:none; border-bottom:none; }
-  .corner-tr { top:18px; right:18px; border-left:none; border-bottom:none; }
-  .corner-bl { bottom:18px; left:18px; border-right:none; border-top:none; }
-  .corner-br { bottom:18px; right:18px; border-left:none; border-top:none; }
-  .star { position:absolute; font-size:2.2rem; animation:sparkle 2s ease-in-out infinite; }
-  @keyframes sparkle { 0%,100%{transform:scale(1) rotate(0deg)} 50%{transform:scale(1.15) rotate(8deg)} }
-  .badge { background:${theme.accent}; color:#222; display:inline-flex; padding:8px 18px; border-radius:24px; font-weight:700; margin-bottom:20px; width:fit-content; }
-  .content { flex:1; position:relative; z-index:1; overflow-y:auto; }
-  .fragment { margin:14px 0; }
-  .fragment.visible { opacity:1 !important; transform:none !important; clip-path:none !important; }
-  .title-frag { font-size:3.2rem; font-weight:900; line-height:1.15; }
-  .card-frag { display:flex; align-items:center; gap:16px; background:rgba(255,255,255,0.65); border:2px solid ${theme.borderColor}; border-radius:40px; padding:14px 22px; font-size:1.3rem; max-width:720px; }
-  .card-frag .num { width:36px; height:36px; background:${theme.accent}; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; flex-shrink:0; }
-  .footer { position:absolute; bottom:22px; left:50px; right:50px; display:flex; justify-content:space-between; font-size:0.9rem; opacity:0.75; }
-  .page-num { font-weight:800; }
-  .nav-hint { position:fixed; bottom:10px; left:50%; transform:translateX(-50%); color:#999; font-size:0.8rem; pointer-events:none; }
-  .notes { position:fixed; bottom:0; left:0; right:0; background:rgba(0,0,0,0.9); color:#fff; padding:14px 24px; display:none; font-size:0.95rem; z-index:100; }
-  img.frag-img, video.frag-video, audio.frag-audio { max-width:480px; max-height:340px; border-radius:16px; margin:10px 0; display:block; }
-  video.frag-video { background:#000; }
-  .yt-embed { max-width:560px; aspect-ratio:16/9; margin:10px 0; border-radius:16px; overflow:hidden; }
-  .yt-embed iframe { width:100%; height:100%; border:none; }
-  ${Object.entries(animCSS).map(([k,v]) => `.anim-${k} { ${v} }`).join('\\n  ')}
-  ${customCSS}
-</style>
-</head>
-<body>
-<div class="stage" id="stage"><div class="slide" id="slide"></div></div>
-<div class="nav-hint">← 點左側回上一頁 · 點右側或空白鍵推進 · F 全螢幕 · N 備註</div>
-<div class="notes" id="notes"></div>
-<script>
-const slides = ${JSON.stringify(slidesData)};
-let current = 0, fragIndex = 0;
-
-function getYouTubeId(url) {
-  const m = url.match(/(?:youtu\\.be\\/|youtube\\.com\\/(?:watch\\?v=|embed\\/|shorts\\/))([a-zA-Z0-9_-]{11})/);
-  return m ? m[1] : null;
-}
-
-function render() {
-  const s = slides[current];
-  const slideEl = document.getElementById('slide');
-  let html = \`
-    <div class="corner-tl"></div><div class="corner-tr"></div>
-    <div class="corner-bl"></div><div class="corner-br"></div>
-    <div class="star" style="top:42px;right:90px">⭐</div>
-    <div class="badge">● \${s.title}</div>
-    <div class="content">\`;
-  s.fragments.forEach((f, i) => {
-    const vis = i < fragIndex ? ' visible' : '';
-    let animClass = 'anim-${animationStyle}';
-    let content = f;
-    const animMatch = f.match(/^\\[(\\w+)\\](.*)/);
-    if (animMatch && ['fade','slide','zoom','bounce','flip','rotate','pop','swing','drop','wipe'].includes(animMatch[1])) {
-      animClass = 'anim-' + animMatch[1];
-      content = animMatch[2].trim();
-    }
-    const yt = getYouTubeId(content);
-    if (yt) {
-      html += \`<div class="fragment \${animClass}\${vis}"><div class="yt-embed"><iframe src="https://www.youtube.com/embed/\${yt}" allowfullscreen></iframe></div></div>\`;
-    } else if (/\\.(png|jpe?g|gif|webp|svg)(\\?|$)/i.test(content) && content.startsWith('http')) {
-      html += \`<div class="fragment \${animClass}\${vis}"><img class="frag-img" src="\${content}"></div>\`;
-    } else if (/\\.(mp4|webm|mov|ogg)(\\?|$)/i.test(content) && content.startsWith('http')) {
-      html += \`<div class="fragment \${animClass}\${vis}"><video class="frag-video" src="\${content}" controls playsinline></video></div>\`;
-    } else if (/\\.(mp3|wav|ogg|m4a)(\\?|$)/i.test(content) && content.startsWith('http')) {
-      html += \`<div class="fragment \${animClass}\${vis}"><audio class="frag-audio" src="\${content}" controls></audio></div>\`;
-    } else if (/^\\d+[\\s　.]/.test(content)) {
-      const m = content.match(/^(\\d+)[\\s　.]*(.*)/);
-      html += \`<div class="fragment card-frag \${animClass}\${vis}"><span class="num">\${m[1]}</span><span>\${m[2]}</span></div>\`;
-    } else {
-      const cls = i === 0 ? 'fragment title-frag ' + animClass : 'fragment ' + animClass;
-      html += \`<div class="\${cls}\${vis}">\${content}</div>\`;
-    }
-  });
-  html += \`</div>
-    <div class="footer"><span></span><span class="page-num">\${String(current+1).padStart(2,'0')} / \${String(slides.length).padStart(2,'0')}</span></div>\`;
-  slideEl.innerHTML = html;
-  document.getElementById('notes').textContent = s.note || '（無備註）';
-}
-
-function nextFrag() {
-  if (fragIndex < slides[current].fragments.length) { fragIndex++; render(); }
-  else if (current < slides.length - 1) { current++; fragIndex = 0; render(); }
-}
-function prevSlide() {
-  if (current > 0) { current--; fragIndex = slides[current].fragments.length; render(); }
-}
-document.addEventListener('keydown', e => {
-  if (['ArrowRight',' ','Enter','ArrowDown'].includes(e.key)) { e.preventDefault(); nextFrag(); }
-  else if (['ArrowLeft','Backspace','ArrowUp'].includes(e.key)) { e.preventDefault(); prevSlide(); }
-  else if (e.key.toLowerCase() === 'f') {
-    document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
-  } else if (e.key.toLowerCase() === 'n') {
-    const n = document.getElementById('notes');
-    n.style.display = n.style.display === 'block' ? 'none' : 'block';
-  }
+// 自動儲存
+window.addEventListener("beforeunload", () => {
+  localStorage.setItem("presGen", JSON.stringify({slides, customCSS}));
 });
-document.getElementById('stage').addEventListener('click', e => {
-  if (e.clientX / window.innerWidth < 0.22) prevSlide(); else nextFrag();
-});
-render();
-<\/script>
-</body>
-</html>`;
+if (localStorage.getItem("presGen")) {
+  try {
+    const data = JSON.parse(localStorage.getItem("presGen"));
+    slides = data.slides || [];
+    customCSS = data.customCSS || "";
+    renderSlides();
+    updatePreview();
+  } catch(e) {}
 }
 
-function refreshPreview() {
-  const html = generateHTML();
-  const blob = new Blob([html], {type: 'text/html'});
-  document.getElementById('preview-frame').src = URL.createObjectURL(blob);
-}
-
-function downloadHTML() {
-  const html = generateHTML();
-  const blob = new Blob([html], {type: 'text/html'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'interactive-presentation.html';
-  a.click();
-  alert('已下載！可直接部署到 Vercel / Netlify / GitHub Pages');
-}
-
-renderEditor();
-refreshPreview();
+if (slides.length === 0) addSlide();
+renderSlides();
+updatePreview();
 </script>
 </body>
 </html>
