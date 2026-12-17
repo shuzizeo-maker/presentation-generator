@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<title>互動式簡報產生器 v1.7</title>
+<title>互動式簡報產生器 v1.8</title>
 <style>
 body { font-family: "Microsoft JhengHei", sans-serif; margin: 0; background: #f5f5f5; }
 .container { display: flex; height: 100vh; }
@@ -49,7 +49,7 @@ button { padding: 6px 12px; cursor: pointer; border-radius: 4px; }
 <body>
 <div class="container">
   <div class="editor">
-    <h1>互動式簡報產生器 v1.6</h1>
+    <h1>互動式簡報產生器 v1.8</h1>
     <div class="instructions">
       <strong>操作說明</strong><br>
       • 點「載入阿昌哥範例」可快速參考<br>
@@ -139,6 +139,17 @@ button { padding: 6px 12px; cursor: pointer; border-radius: 4px; }
       <input type="color" id="contentColor" value="#333333">
       <label style="margin-left:12px;">標題顏色：</label>
       <input type="color" id="titleColor" value="#e65100">
+      <br>
+      <label>內容字重：</label>
+      <select id="contentWeight">
+        <option value="normal">一般</option>
+        <option value="bold">粗體</option>
+      </select>
+      <label style="margin-left:12px;">內容樣式：</label>
+      <select id="contentStyle">
+        <option value="normal">一般</option>
+        <option value="italic">斜體</option>
+      </select>
     </div>
 
     <div class="section">
@@ -192,7 +203,7 @@ button { padding: 6px 12px; cursor: pointer; border-radius: 4px; }
 </div>
 
 <div class="footer">
-  互動式簡報產生器 v1.7 · 靈感來自阿昌哥 · 創作：航海王<br>
+  互動式簡報產生器 v1.8 · 靈感來自阿昌哥 · 創作：航海王<br>
   創用 CC 姓名標示 4.0 國際授權 · 音效參考小森平免費音效
 </div>
 
@@ -232,6 +243,20 @@ function renderSlides() {
       <button onclick="duplicateSlide(${i})">複製</button>
       <button onclick="deleteSlide(${i})">刪除</button><br>
       <input type="text" value="${slide.title || ''}" onchange="slides[${i}].title=this.value; updatePreview()" placeholder="投影片標題"><br>
+      <label style="font-size:0.85em;">此頁動畫：</label>
+      <select onchange="slides[${i}].anim=this.value; updatePreview()" style="width:100%; margin-bottom:6px;">
+        <option value="" ${!slide.anim ? 'selected' : ''}>使用預設動畫</option>
+        <option value="none" ${slide.anim==='none' ? 'selected' : ''}>無動畫</option>
+        <option value="fade" ${slide.anim==='fade' ? 'selected' : ''}>淡入</option>
+        <option value="slide" ${slide.anim==='slide' ? 'selected' : ''}>滑入</option>
+        <option value="zoom" ${slide.anim==='zoom' ? 'selected' : ''}>縮放</option>
+        <option value="bounce" ${slide.anim==='bounce' ? 'selected' : ''}>彈跳</option>
+        <option value="flip" ${slide.anim==='flip' ? 'selected' : ''}>翻轉</option>
+        <option value="rotate" ${slide.anim==='rotate' ? 'selected' : ''}>旋轉</option>
+        <option value="pop" ${slide.anim==='pop' ? 'selected' : ''}>彈出</option>
+        <option value="wipe" ${slide.anim==='wipe' ? 'selected' : ''}>擦除</option>
+        <option value="drop" ${slide.anim==='drop' ? 'selected' : ''}>掉落</option>
+      </select>
       <textarea onchange="slides[${i}].content=this.value; updatePreview()" placeholder="每行一個逐步顯示項目">${slide.content || ''}</textarea>
     `;
     card.ondragstart = (e) => e.dataTransfer.setData("text", i);
@@ -292,6 +317,8 @@ document.getElementById("fontSelect").onchange = updatePreview;
 document.getElementById("themeSelect").onchange = updatePreview;
 document.getElementById("contentColor").oninput = updatePreview;
 document.getElementById("titleColor").oninput = updatePreview;
+document.getElementById("contentWeight").onchange = updatePreview;
+document.getElementById("contentStyle").onchange = updatePreview;
 
 document.getElementById("cssFile").onchange = (e) => {
   const file = e.target.files[0];
@@ -337,6 +364,8 @@ function generateHTML(isPreview = false) {
   const theme = document.getElementById("themeSelect").value;
   const contentColor = document.getElementById("contentColor").value;
   const titleColor = document.getElementById("titleColor").value;
+  const contentWeight = document.getElementById("contentWeight").value;
+  const contentStyle = document.getElementById("contentStyle").value;
 
   const themes = {
     cute: {
@@ -430,7 +459,7 @@ body { margin:0; background:#222; color:${contentColor}; font-family:${fontFamil
 .slide { display:none; width:100vw; height:100vh; background:${t.bg}; border:10px solid ${t.border}; border-radius:20px; box-sizing:border-box; padding:40px 60px; position:relative; display:none; }
 .slide.active { display:flex; flex-direction:column; justify-content:flex-start; }
 h1 { color:${titleColor}; font-size:2.8em; margin:0 0 30px; font-weight:700; }
-.fragment { opacity:0; transform:translateY(20px); transition:all ${speed}s ease; font-size: 1.2em; line-height: 1.55; color:${contentColor}; }
+.fragment { opacity:0; transform:translateY(20px); transition:all ${speed}s ease; font-size: 1.2em; line-height: 1.55; color:${contentColor}; font-weight:${contentWeight}; font-style:${contentStyle}; }
 .fragment.visible { opacity:1; transform:none; }
 .fragment.anim-slide { transform:translateX(-40px); }
 .fragment.anim-zoom { transform:scale(0.8); }
@@ -473,11 +502,12 @@ function render() {
     div.innerHTML = "<h1>" + (s.title || "") + "</h1>";
     const lines = (s.content || "").split("\\n").filter(l => l.trim());
     lines.forEach(line => {
-      let anim = defaultAnim;
+      let anim = (s.anim && s.anim !== "") ? s.anim : defaultAnim;
+      if (anim === "none") anim = "";
       const match = line.match(/^\\[(\\w+)\\]\\s*(.*)/);
       if (match) { anim = match[1]; line = match[2]; }
       const frag = document.createElement("div");
-      frag.className = "fragment anim-" + anim;
+      frag.className = "fragment" + (anim ? " anim-" + anim : "");
       if (/^https?:\\/\\//.test(line)) {
         if (/\\.(png|jpg|jpeg|gif|webp|svg)$/i.test(line)) {
           frag.innerHTML = "<img src='" + line + "'>";
@@ -624,7 +654,9 @@ function saveSettings() {
     fontSelect: document.getElementById("fontSelect").value,
     themeSelect: document.getElementById("themeSelect").value,
     contentColor: document.getElementById("contentColor").value,
-    titleColor: document.getElementById("titleColor").value
+    titleColor: document.getElementById("titleColor").value,
+    contentWeight: document.getElementById("contentWeight").value,
+    contentStyle: document.getElementById("contentStyle").value
   };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
@@ -652,6 +684,8 @@ function loadSettings(input) {
     document.getElementById("themeSelect").value = data.themeSelect || "cute";
     if (data.contentColor) document.getElementById("contentColor").value = data.contentColor;
     if (data.titleColor) document.getElementById("titleColor").value = data.titleColor;
+    if (data.contentWeight) document.getElementById("contentWeight").value = data.contentWeight;
+    if (data.contentStyle) document.getElementById("contentStyle").value = data.contentStyle;
     onBGMSelect();
     document.getElementById("sfxUploadArea").style.display = (data.sfxSelect === "upload") ? "block" : "none";
     renderSlides();
